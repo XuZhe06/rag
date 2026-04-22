@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    active: dev
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+milvus:
+  host: localhost
+  port: 19530
+  database: default
+
+embedding:
+  api:
+    url: http://localhost:8000/v1/embeddings
+    model: bge-large-zh-v1.5
+    dimension: 768
+
+rag:
+  chunk:
+    size: 500
+    overlap: 50
+  async:
+    thread-pool:
+      core-size: 4
+      max-size: 8
+      queue-capacity: 100
+
+file:
+  upload:
+    base-path: ./data/uploads

@@ -1,0 +1,334 @@
+{
+  "info": {
+    "name": "RAG 知识库 API",
+    "description": "RAG Knowledge Base Service API 测试集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "kb_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "知识库管理",
+      "item": [
+        {
+          "name": "创建知识库",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"产品知识库\",\n  \"description\": \"存储产品相关文档和资料\",\n  \"topK\": 3,\n  \"scoreThreshold\": 0.6\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/knowledge",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "knowledge"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('kb_id', json.data.id);",
+                  "  pm.test('知识库已创建, ID: ' + json.data.id, function() {",
+                  "    pm.expect(json.status).to.eql('success');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "获取知识库列表",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/knowledge",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "knowledge"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('返回列表', function() {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "获取知识库详情",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/knowledge/{{kb_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "knowledge", "{{kb_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('返回知识库详情', function() {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.expect(json.data.id).to.eql(pm.collectionVariables.get('kb_id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "更新知识库配置",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topK\": 5,\n  \"scoreThreshold\": 0.7\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/knowledge/{{kb_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "knowledge", "{{kb_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('topK 已更新为 5', function() {",
+                  "  pm.expect(json.data.topK).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "删除知识库",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/knowledge/{{kb_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "knowledge", "{{kb_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('删除成功', function() {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "文档管理",
+      "item": [
+        {
+          "name": "上传文档",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [] },
+                { "key": "kb_id", "value": "{{kb_id}}", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/document/upload",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "document", "upload"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('doc_id', json.data.id);",
+                  "  pm.test('文档已上传, ID: ' + json.data.id, function() {",
+                  "    pm.expect(json.status).to.eql('success');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "查询文档处理状态",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/document/{{doc_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "document", "{{doc_id}}", "status"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('返回文档状态', function() {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "删除文档",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/document/{{doc_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "document", "{{doc_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "检索服务",
+      "item": [
+        {
+          "name": "语义检索",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"产品支持哪些功能？\",\n  \"kbId\": \"{{kb_id}}\",\n  \"topK\": 3,\n  \"minScore\": 0.6\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/search",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "search"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "跨知识库检索",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"如何配置系统？\",\n  \"kbIds\": [\"{{kb_id}}\"],\n  \"topK\": 5,\n  \"minScore\": 0.6\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/search/cross-kb",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "search", "cross-kb"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码 200', function() {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
